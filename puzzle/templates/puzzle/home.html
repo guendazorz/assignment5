@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Interactive Treasure Hunt</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 2rem; max-width: 900px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 1rem 1.25rem; margin: 1rem 0; }
+    .ok { color: #0a0; font-weight: 600; }
+    .warn { color: #a00; font-weight: 600; }
+    code { background: #f6f6f6; padding: 2px 4px; border-radius: 6px; }
+    input[type="text"], input[type="number"] { padding: 8px; width: 100%; max-width: 420px; }
+    button { padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; background: #111; color: #fff; }
+    h2 { margin: .2rem 0 .6rem; }
+  </style>
+</head>
+<body>
+  <h1>Welcome to the Interactive Treasure Hunt!</h1>
+  <p>Enter your details to solve the puzzle and find the treasure.</p>
+
+  <form method="post" class="card">
+    {% csrf_token %}
+    <div>
+      <label>Number (e.g., birth year):</label><br />
+      {{ form.number }}
+    </div>
+    <div style="margin-top: .6rem;">
+      <label>Text (e.g., name or secret word):</label><br />
+      {{ form.text }}
+    </div>
+    <div style="margin-top: .8rem;">
+      <button type="submit">Solve the Puzzle</button>
+    </div>
+  </form>
+
+  {% if submitted %}
+    <div class="card">
+      <h2>Number Puzzle</h2>
+      <p>The number <b>{{ number_result.n }}</b> is <b>{{ number_result.parity }}</b>.
+         Its {{ number_result.label }} is <b>{{ number_result.value }}</b>.</p>
+    </div>
+
+    <div class="card">
+      <h2>Text Puzzle</h2>
+      <p><b>Binary:</b> <code>{{ text_result.binary }}</code></p>
+      <p><b>Vowel Count:</b> {{ text_result.vowels }}</p>
+    </div>
+
+    <div class="card">
+      <h2>Treasure Hunt</h2>
+      <p>The secret number is <b>{{ hunt.secret }}</b>.</p>
+      <ul>
+        {% for i, guess, outcome in hunt.attempts %}
+          <li>Attempt {{ i }}: {{ guess }} — {{ outcome }}</li>
+        {% endfor %}
+      </ul>
+      {% if hunt.win %}
+        <p class="ok">You found the treasure in {{ hunt.attempts|length }} attempts!</p>
+      {% else %}
+        <p class="warn">Oh no—didn’t find it within 5 tries. Try again!</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</body>
+</html>
